@@ -33,7 +33,7 @@ function replaceSwVersion() {
 // ---------------------------------------------------------------------------
 export default defineConfig({
   root: 'src',
-  base: '/student-grading-portal-web/',
+  base: '/grading-portal-v2/',
   // Injected at build time (bump this string each deploy so the SW + browser
   // caches are busted and clients never serve stale JS).
   define: {

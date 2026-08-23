@@ -1,0 +1,23 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const errs = [];
+page.on('pageerror', e => errs.push(e.message));
+await page.goto('http://localhost:4173/student-grading-portal-web/', { waitUntil: 'networkidle' }).catch(()=>{});
+await page.waitForTimeout(2500);
+await page.click('.tab-btn:has-text("Register"), button:has-text("Register")').catch(async e => {
+  console.log('tab fail, listing buttons');
+  console.log(await page.evaluate(() => [...document.querySelectorAll('button')].map(b=>b.textContent.trim())));
+});
+await page.waitForTimeout(800);
+const inputs = await page.evaluate(() => [...document.querySelectorAll('input')].map(i=>i.type));
+console.log('inputs:', inputs);
+await page.fill('input[type=email]', 'ktest-t30f@verify.local');
+await page.fill('input[type=password]', 'Verify!2345');
+const nameInput = page.locator('input:not([type=email]):not([type=password])').first();
+if (await nameInput.count()) await nameInput.fill('Verify Bot T30F');
+await page.click('button:has-text("Create account"), button:has-text("Register"):not(.tab-btn)').catch(e=>console.log('submit fail'));
+await page.waitForTimeout(9000);
+const txt = await page.evaluate(() => document.body.innerText);
+console.log('LEN:', txt.length); console.log(txt.slice(0, 1200)); console.log('ERRS:', errs.slice(0,5));
+await browser.close();
